@@ -224,11 +224,61 @@ exports.resendOTP = async (req, res) => {
     }
 };
 
-// @desc    Register (redirects to OTP flow)
+// @desc    Register user directly (no OTP)
 // @route   POST /api/auth/register
 // @access  Public
 exports.register = async (req, res) => {
-    return exports.sendOTP(req, res);
+    try {
+        const { fullName, enrollmentNumber, email, password } = req.body;
+
+        // Validate required fields
+        if (!fullName || !enrollmentNumber || !email || !password) {
+            return res.status(400).json({
+                success: false,
+                message: 'All fields are required'
+            });
+        }
+
+        // Check if user already exists
+        const userExists = await User.findOne({ $or: [{ email }, { enrollmentNumber }] });
+        if (userExists) {
+            return res.status(400).json({
+                success: false,
+                message: 'User already exists with this email or enrollment number'
+            });
+        }
+
+        // Create user
+        const user = await User.create({
+            fullName,
+            enrollmentNumber,
+            email,
+            password,
+            role: 'student'
+        });
+
+        // Generate token
+        const token = generateToken(user._id);
+
+        res.status(201).json({
+            success: true,
+            message: 'Registration successful',
+            token,
+            user: {
+                id: user._id,
+                fullName: user.fullName,
+                email: user.email,
+                enrollmentNumber: user.enrollmentNumber,
+                role: user.role
+            }
+        });
+    } catch (error) {
+        console.error('Register error:', error);
+        res.status(500).json({
+            success: false,
+            message: error.message
+        });
+    }
 };
 
 // @desc    Sign in user

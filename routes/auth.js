@@ -5,17 +5,11 @@ const {
     login,
     getMe,
     changePassword,
-    getUserProfile,
-    sendOTP,
-    verifyOTP,
-    resendOTP
+    getUserProfile
 } = require('../controllers/authController');
 const { protect } = require('../middleware/auth');
 
-// Public routes - OTP based registration
-router.post('/send-otp', sendOTP);
-router.post('/verify-otp', verifyOTP);
-router.post('/resend-otp', resendOTP);
+// Public routes
 router.post('/register', register);
 router.post('/login', login);
 
