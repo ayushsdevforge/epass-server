@@ -65,16 +65,17 @@ exports.sendOTP = async (req, res) => {
             emailTemplates.otpVerification(fullName, otp)
         );
 
+        // Log email failure but don't block registration - OTP is already saved
         if (!emailResult.success && !emailResult.skipped) {
-            return res.status(500).json({
-                success: false,
-                message: 'Failed to send verification email'
-            });
+            console.error('Email sending failed:', emailResult.error);
         }
 
         res.status(200).json({
             success: true,
-            message: 'Verification code sent to your email',
+            message: emailResult.success || emailResult.skipped
+                ? 'Verification code sent to your email'
+                : 'Registration initiated. Please use resend OTP if you did not receive the email.',
+            emailSent: emailResult.success || emailResult.skipped,
             email: email
         });
     } catch (error) {
